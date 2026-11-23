@@ -486,7 +486,7 @@ fn run_mcp_loop(service: &HelmService) -> Result<(), Box<dyn std::error::Error>>
                 "jsonrpc": "2.0",
                 "id": id,
                 "result": {
-                    "protocolVersion": "2024-11-05",
+                    "protocolVersion": "2026-07-28",
                     "capabilities": { "tools": {} },
                     "serverInfo": { "name": "helmcraft-mcp", "version": "0.2.0" }
                 }
