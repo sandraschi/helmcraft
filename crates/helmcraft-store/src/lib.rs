@@ -546,13 +546,25 @@ impl HelmStore {
         let Some(c) = read_only("taskcraft") else {
             return Ok(Vec::new());
         };
-        let mut stmt = c.prepare(
+        let mut stmt = match c.prepare(
             "SELECT t.number, t.title, t.status, t.priority, COALESCE(t.assignee, '')
              FROM issues t
              WHERE t.status IN ('todo', 'in_progress', 'in_review')
                AND t.id IN (SELECT target_id FROM relations WHERE kind = 'blocks')
              ORDER BY t.number",
-        )?;
+        ) {
+            Ok(s) => s,
+            Err(_) => match c.prepare(
+                "SELECT t.number, t.title, t.status, t.priority, ''
+                 FROM issues t
+                 WHERE t.status IN ('todo', 'in_progress', 'in_review')
+                   AND t.id IN (SELECT target_id FROM relations WHERE kind = 'blocks')
+                 ORDER BY t.number",
+            ) {
+                Ok(s) => s,
+                Err(_) => return Ok(Vec::new()),
+            },
+        };
         let rows = stmt.query_map([], |r| {
             Ok(BlockedIssue {
                 number: r.get(0)?,

@@ -7,6 +7,10 @@ authors.workspace = true
 repository.workspace = true
 description = "Native egui desktop application for HelmCraft - Executive Cockpit & God's Eye View"
 
+[lib]
+name = "helmcraft_app"
+path = "src/lib.rs"
+
 [[bin]]
 name = "helmcraft-app"
 path = "src/main.rs"
