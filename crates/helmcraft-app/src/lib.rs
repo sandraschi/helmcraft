@@ -744,7 +744,8 @@ impl HelmApp {
             NavEntry::new("\u{2261}", tr("Briefing", "Briefing")).group(tr("Vorstand", "Board")),
             NavEntry::new("\u{25A3}", tr("Momentaufnahmen", "Snapshots"))
                 .badge(self.snapshot_total.max(0) as usize, Tone::Neutral),
-            NavEntry::new("\u{25A6}", tr("Datenquellen", "Data Sources")).group(tr("System", "System")),
+            NavEntry::new("\u{25A6}", tr("Datenquellen", "Data Sources"))
+                .group(tr("System", "System")),
             NavEntry::new("\u{2699}", tr("Einstellungen", "Settings")),
         ];
         debug_assert_eq!(entries.len(), VIEWS);
@@ -1572,6 +1573,48 @@ impl HelmApp {
             return;
         }
         let projects = self.projects.clone();
+        let columns = vec![
+            craft_biz_ui::kanban::Column::new("blocked", "Blocked / Attention", Tone::Danger),
+            craft_biz_ui::kanban::Column::new("active", "In Flight", Tone::Accent),
+            craft_biz_ui::kanban::Column::new("planned", "Planned", Tone::Info),
+            craft_biz_ui::kanban::Column::new("done", "Completed", Tone::Ok),
+        ];
+        let cards: Vec<craft_biz_ui::kanban::Card> = projects
+            .iter()
+            .map(|p| {
+                let (col, accent) = if p.blocked_issues > 0 {
+                    ("blocked", Tone::Danger)
+                } else if p.progress_pct >= 100.0 {
+                    ("done", Tone::Ok)
+                } else if p.active_issues > 0 {
+                    ("active", Tone::Accent)
+                } else {
+                    ("planned", Tone::Info)
+                };
+                craft_biz_ui::kanban::Card {
+                    id: p.key.clone(),
+                    column: col.into(),
+                    lane: String::new(),
+                    key: p.key.clone(),
+                    title: p.name.clone(),
+                    tags: Vec::new(),
+                    accent,
+                    badge: Some((format!("{:.0}%", p.progress_pct), accent)),
+                    assignee: None,
+                    meta: vec![format!(
+                        "{} active / {} blocked",
+                        p.active_issues, p.blocked_issues
+                    )],
+                    blocked: (p.blocked_issues > 0)
+                        .then(|| format!("{} blocked issue(s) in TaskCraft", p.blocked_issues)),
+                    done: p.progress_pct >= 100.0,
+                }
+            })
+            .collect();
+        let _ = craft_biz_ui::kanban::Board::new("helm_projects_board", &columns, &cards)
+            .add_buttons(false)
+            .show(ui);
+        ui.add_space(8.0);
         for project in &projects {
             widgets::card(ui, |ui| {
                 ui.horizontal(|ui| {
