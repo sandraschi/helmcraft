@@ -73,14 +73,17 @@ fn resolve_db(path: Option<PathBuf>) -> PathBuf {
     PathBuf::from("helmcraft.db")
 }
 
+/// The craft-biz bus every craft shares: `CRAFT_BIZ_BUS`, else
+/// `%LOCALAPPDATA%\craft-biz\bus` (craft-biz `Bus::default_root`), where
+/// ShopCraft, BillCraft, StockCraft and TaskCraft read and write.
+/// `CRAFT_BUS_DIR`, the variable used here before, still wins when set.
 fn resolve_bus() -> Option<Bus> {
     if let Ok(dir) = std::env::var("CRAFT_BUS_DIR") {
-        return Some(Bus::new(PathBuf::from(dir)));
+        if !dir.trim().is_empty() {
+            return Some(Bus::new(PathBuf::from(dir)));
+        }
     }
-    if let Ok(local) = std::env::var("LOCALAPPDATA") {
-        return Some(Bus::new(PathBuf::from(local).join("craft-biz-bus")));
-    }
-    None
+    Some(Bus::new(Bus::default_root()))
 }
 
 fn write_file(target: &Path, body: &str) -> Result<Value, Box<dyn std::error::Error>> {
