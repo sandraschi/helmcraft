@@ -593,6 +593,9 @@ impl SuiteApp for HelmApp {
         let export_path = export_default("briefing", "md").display().to_string();
         let csv_path = export_default("snapshots", "csv").display().to_string();
         AppMenus {
+            // Empty: craft-biz-ui keeps the plain Dark/Light and Deutsch/English pairs.
+            theme: Vec::new(),
+            language: Vec::new(),
             file_new: vec![Item::run(
                 "Save Executive Snapshot",
                 "helm_snapshot_save",
