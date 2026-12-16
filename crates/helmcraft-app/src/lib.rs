@@ -357,6 +357,30 @@ fn tools_json() -> Vec<Value> {
             "inputSchema": {"type": "object", "properties": {}}
         }),
     ]
+    .into_iter()
+    .map(with_read_hint)
+    .collect()
+}
+
+/// Tools that only read. They carry `annotations.readOnlyHint`, so agents and
+/// the in-app chat may run them without asking; the rest save, delete, export
+/// or change the treasury setting and always need a confirm.
+const READ_ONLY: &[&str] = &[
+    "helm_status",
+    "helm_refresh",
+    "helm_board_briefing",
+    "helm_cashflow_forecast",
+    "helm_snapshot_list",
+    "helm_sources",
+    "helm_projects",
+];
+
+fn with_read_hint(mut t: Value) -> Value {
+    let ro = t["name"].as_str().is_some_and(|n| READ_ONLY.contains(&n));
+    if let Some(o) = t.as_object_mut() {
+        o.insert("annotations".into(), json!({ "readOnlyHint": ro }));
+    }
+    t
 }
 
 #[cfg(test)]
@@ -392,6 +416,21 @@ impl SuiteApp for HelmApp {
     /// Extensions) for the tabbed Help Center.
     fn help_md(&self) -> Option<&'static str> {
         Some(include_str!("../../../HELP.md"))
+    }
+
+    /// Shared chat dock (Window > Chat, Ctrl+J) over the helm_* tools.
+    fn chat(&self) -> bool {
+        true
+    }
+
+    /// The cockpit page on screen, so "what does this mean?" has a referent.
+    fn chat_selection(&mut self, view: usize) -> Option<Value> {
+        let page = self
+            .nav_entries(false)
+            .get(view)
+            .map(|e| e.label.clone())
+            .unwrap_or_default();
+        Some(json!({ "page": page }))
     }
 
     fn name(&self) -> &'static str {
@@ -2111,6 +2150,71 @@ mod tests {
         app.call("helm_snapshot_save", &json!({})).unwrap();
         let saved = app.call("helm_snapshot_list", &json!({})).unwrap();
         assert_eq!(saved.as_array().map(Vec::len), Some(1));
+    }
+
+    #[test]
+    fn readers_are_marked_and_writers_are_not() {
+        let tools = tools_json();
+        let hint = |n: &str| {
+            tools
+                .iter()
+                .find(|t| t["name"] == n)
+                .map(|t| t["annotations"]["readOnlyHint"] == json!(true))
+        };
+        assert_eq!(hint("helm_status"), Some(true));
+        assert_eq!(hint("helm_projects"), Some(true));
+        assert_eq!(hint("helm_snapshot_delete"), Some(false));
+        assert_eq!(hint("helm_set_cash"), Some(false));
+    }
+
+    #[test]
+    fn chat_is_on_in_the_window_menu() {
+        let shell = Shell::new(test_app(), None);
+        let ids: Vec<String> = shell
+            .menus()
+            .iter()
+            .flat_map(|m| m.items.iter())
+            .filter_map(|i| match &i.kind {
+                craft_biz_ui::menu::Kind::Action(id) => Some(id.clone()),
+                _ => None,
+            })
+            .collect();
+        assert!(ids.contains(&"shell.toggle_chat".to_string()));
+    }
+
+    /// `CRAFT_AI_LIVE=1 cargo test -p helmcraft-app live -- --ignored --nocapture`
+    /// with the model from ~/.craft/ai_config.json (Ollama gemma4:12b on Goliath).
+    #[test]
+    #[ignore]
+    fn live_chat_answers_from_the_cockpit_tools() {
+        if std::env::var("CRAFT_AI_LIVE").is_err() {
+            return;
+        }
+        use craft_biz_ui::chat::{ChatEntry, ChatPanel, SuiteChatHost};
+        let mut app = test_app();
+        let mut panel = ChatPanel::new();
+        panel.save_transcripts = false;
+        let mut host = SuiteChatHost {
+            app: &mut app,
+            view: 0,
+        };
+        panel.send(
+            &mut host,
+            "How many open requisitions and how many FTE are there? Use the status tool.",
+        );
+        panel.wait(&mut host);
+        for e in panel.entries() {
+            eprintln!("{e:?}");
+        }
+        let used_tool = panel
+            .entries()
+            .iter()
+            .any(|e| matches!(e, ChatEntry::Tool { name, .. } if name.starts_with("helm_")));
+        assert!(used_tool, "the model read a helm_ tool");
+        assert!(matches!(
+            panel.entries().last(),
+            Some(ChatEntry::Assistant(_))
+        ));
     }
 
     #[test]

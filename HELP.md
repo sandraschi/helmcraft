@@ -32,6 +32,12 @@ briefing, with snapshots over time.
 Switch pages from the navigation rail, the View menu or Alt+1 to Alt+9. KPI cards open the page
 that owns the metric. Ctrl+K opens the command palette.
 
+Window > Chat (Ctrl+J) opens the chat dock: ask about the cockpit in plain words ("what is our
+runway?"). It answers from the helm tools; reading tools run directly, anything that saves,
+deletes, exports or changes the treasury setting waits for your Allow. The model is the one in
+Window > LLM & Chat Settings (local Ollama or LM Studio by default; a cloud provider shows a banner
+and asks once before sending). View > Interface Theme picks a skin.
+
 ### CLI
 
 ```powershell
