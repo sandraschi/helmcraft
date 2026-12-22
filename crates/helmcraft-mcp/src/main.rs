@@ -515,7 +515,7 @@ fn run_mcp_loop(service: &HelmService) -> Result<(), Box<dyn std::error::Error>>
                 "result": {
                     "protocolVersion": negotiate_protocol(request.get("params")),
                     "capabilities": { "tools": {} },
-                    "serverInfo": { "name": "helmcraft-mcp", "version": "0.2.0" }
+                    "serverInfo": { "name": "helmcraft-mcp", "version": env!("CARGO_PKG_VERSION") }
                 }
             }),
             "notifications/initialized" => continue,
