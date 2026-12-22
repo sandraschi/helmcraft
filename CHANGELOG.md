@@ -5,7 +5,13 @@ All notable changes to `helmcraft` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased] - 2026-11-13
+## 0.2.0 - 2026-12-22
+
+- MCP server: the protocol version is negotiated with the client instead of being hardcoded, so clients on an older protocol can connect.
+- Window: eleven skins, a tabbed Help Center, and a chat dock (Ctrl+J) with its own model settings (craft-biz v0.3.7).
+- Uses the shared craft bus folder, so events from the other crafts arrive.
+- MIT and Apache-2.0 licence files; the source builds from a fresh clone, without a craft-biz checkout beside it.
+- Installer: asks you to close a running app before installing or uninstalling.
 
 ### Added
 - Running Projects page: per-project delivery rollups from TaskCraft (active,
