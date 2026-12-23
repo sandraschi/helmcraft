@@ -1,4 +1,4 @@
-# HelmCraft — AGENTS.md
+# HelmCraft - AGENTS.md
 
 Local-first sovereign CEO/CFO Executive Cockpit, Fleet Telemetry Radar, and Board Briefing Engine.
 

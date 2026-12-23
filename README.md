@@ -71,7 +71,7 @@ Installs the Windows app and the CLI (Start Menu shortcut, CLI on the user PATH)
 Planning itself lives in **TaskCraft**: tracked **projects**, each with
 **milestones** (due dates, open/closed) and **issues** (status, priority,
 estimate, assignee, milestone link, `blocks` relations), plus git sync that
-closes issues from commits. HelmCraft never writes to the plan — the
+closes issues from commits. HelmCraft never writes to the plan - the
 **Projects** page only reports it: per-project active/planned/done/blocked
 counts, overall progress, open milestones and the nearest due milestone with its
 own progress. Overdue milestones and blocked projects flow into the risk radar,

@@ -1,4 +1,4 @@
-# HelmCraft — Full Technical & LLM Reference
+# HelmCraft - Full Technical & LLM Reference
 
 ## Architecture Overview
 
