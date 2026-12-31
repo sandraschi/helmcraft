@@ -5,6 +5,12 @@ All notable changes to `helmcraft` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.2.1 - 2026-12-31
+
+- Fixed: The programs start on a Windows without the Visual C++ runtime. Before, they needed `VCRUNTIME140.dll` and did not start on a fresh Windows.
+- Fixed: No black console window beside the app.
+- Shared window library updated to craft-biz v0.3.13: clickable groups in the side bar, warning and error text that is readable on every skin, and AI keys kept in the system credential store instead of a plain text file.
+
 ## 0.2.0 - 2026-12-22
 
 - MCP server: the protocol version is negotiated with the client instead of being hardcoded, so clients on an older protocol can connect.
